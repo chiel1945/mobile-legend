@@ -1,14 +1,18 @@
 const px = (u) => (u ? `/api/img?url=${encodeURIComponent(u)}` : null);
-const ORDER = ["Legend", "Grand", "Exquisite", "Deluxe", "Exceptional", "Common", "Painted"];
-const rank = (r) => { const i = ORDER.indexOf(r); return i < 0 ? 99 : i; };
+const ORDER = ["supreme", "legend", "grand", "exquisite", "deluxe", "exceptional", "common", "painted"];
+const rank = (k) => {
+  const v = `${k.rarity || ""} ${k.label || ""}`.toLowerCase();
+  const i = ORDER.findIndex((o) => v.includes(o));
+  return i < 0 ? 50 : i; // rarity kosong di tengah, bukan paling akhir
+};
 const nf = (n) => Number(n).toLocaleString("id-ID");
 
-export default function Poster({ data, posterRef }) {
+export default function Poster({ data, posterRef, limit = 60 }) {
   const { profile: p, stats: s, skins } = data;
   const list = [...skins.list]
-    .filter((x) => !x.trial)
-    .sort((a, b) => rank(a.rarity) - rank(b.rarity))
-    .slice(0, 24);
+    .filter((x) => !x.trial && x.rarity !== "Painted")
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, limit);
 
   return (
     <div ref={posterRef} className="poster">
@@ -72,3 +76,4 @@ export default function Poster({ data, posterRef }) {
     </div>
   );
 }
+
